@@ -66,4 +66,11 @@ target_link_libraries(devicehub
 
 if(WIN32)
     set_target_properties(devicehub PROPERTIES WIN32_EXECUTABLE TRUE)
+    # 部署 Qt 运行库与平台/样式插件
+    add_custom_command(TARGET devicehub POST_BUILD
+        COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:devicehub>"
+        COMMENT "Deploying Qt runtime via windeployqt"
+        VERBATIM)
+    # 部署 MinGW 运行时(msys64 下 windeployqt 不会带上)
+    devicehub_deploy_mingw_runtime(devicehub)
 endif()

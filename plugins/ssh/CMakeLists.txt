@@ -24,3 +24,5 @@ foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
         RUNTIME_OUTPUT_DIRECTORY_${config} "${DEVICEHUB_PLUGIN_DIR}"
     )
 endforeach()
+
+devicehub_deploy_plugin(devicehub_plugin_ssh)
