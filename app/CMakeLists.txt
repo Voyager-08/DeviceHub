@@ -1,44 +1,11 @@
 # 应用层逻辑抽成静态库,方便单元测试直接链接
-add_library(devicehub_app STATIC
-    manager/PluginManager.h
-    manager/PluginManager.cpp
-    manager/DeviceManager.h
-    manager/DeviceManager.cpp
-    manager/SessionManager.h
-    manager/SessionManager.cpp
-    storage/ConfigStore.h
-    storage/ConfigStore.cpp
-    ui/shell/NavigationBar.h
-    ui/shell/NavigationBar.cpp
-    ui/shell/MainWindow.h
-    ui/shell/MainWindow.cpp
-    ui/common/DashboardCard.h
-    ui/common/DashboardCard.cpp
-    ui/common/ValueCard.h
-    ui/common/ValueCard.cpp
-    ui/common/GaugeCard.h
-    ui/common/GaugeCard.cpp
-    ui/common/TrendCard.h
-    ui/common/TrendCard.cpp
-    ui/common/StatusCard.h
-    ui/common/StatusCard.cpp
-    ui/common/TextCard.h
-    ui/common/TextCard.cpp
-    ui/common/CustomCard.h
-    ui/common/CustomCard.cpp
-    ui/pages/DashboardPage.h
-    ui/pages/DashboardPage.cpp
-    ui/pages/DashboardEditDialog.h
-    ui/pages/DashboardEditDialog.cpp
-    ui/pages/DevicesPage.h
-    ui/pages/DevicesPage.cpp
-    ui/pages/NewDeviceDialog.h
-    ui/pages/NewDeviceDialog.cpp
-    ui/pages/PluginsPage.h
-    ui/pages/PluginsPage.cpp
-    ui/pages/SettingsPage.h
-    ui/pages/SettingsPage.cpp
+file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
 )
+list(FILTER APP_SOURCES EXCLUDE REGEX "/main[.]cpp$")
+
+add_library(devicehub_app STATIC ${APP_SOURCES})
 
 target_include_directories(devicehub_app
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -66,4 +33,21 @@ target_link_libraries(devicehub
 
 if(WIN32)
     set_target_properties(devicehub PROPERTIES WIN32_EXECUTABLE TRUE)
+
+    # 由 Qt6::Core 导入位置推导 Qt 的 bin 目录
+    get_target_property(QT_BIN_DIR Qt6::Core IMPORTED_LOCATION)
+    get_filename_component(QT_BIN_DIR "${QT_BIN_DIR}" DIRECTORY)
+
+    # POST_BUILD 用 windeployqt 把 Qt 运行时部署到 exe 旁边
+    if(EXISTS "${QT_BIN_DIR}/windeployqt.exe")
+        add_custom_command(TARGET devicehub POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E env
+                "PATH=${QT_BIN_DIR};$ENV{PATH}"
+                "${QT_BIN_DIR}/windeployqt.exe"
+                    --no-translations
+                    --no-opengl-sw
+                    "$<TARGET_FILE:devicehub>"
+            COMMENT "Deploying Qt runtime with windeployqt..."
+        )
+    endif()
 endif()

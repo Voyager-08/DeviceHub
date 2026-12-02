@@ -11,16 +11,4 @@ target_link_libraries(devicehub_plugin_ssh
         Qt6::Core
 )
 
-set_target_properties(devicehub_plugin_ssh PROPERTIES
-    PREFIX ""
-    LIBRARY_OUTPUT_DIRECTORY "${DEVICEHUB_PLUGIN_DIR}"
-    RUNTIME_OUTPUT_DIRECTORY "${DEVICEHUB_PLUGIN_DIR}"
-)
-
-# 多配置生成器也要输出到同一目录
-foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(devicehub_plugin_ssh PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY_${config} "${DEVICEHUB_PLUGIN_DIR}"
-        RUNTIME_OUTPUT_DIRECTORY_${config} "${DEVICEHUB_PLUGIN_DIR}"
-    )
-endforeach()
+devicehub_plugin_output(devicehub_plugin_ssh)

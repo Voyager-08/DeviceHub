@@ -1,6 +1,7 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
 set(DEVICEHUB_TEST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/test-plugins")
+set(DEVICEHUB_MOCK_PLUGIN_DIR "${CMAKE_SOURCE_DIR}/plugins/mock")
 
 # 测试插件统一输出到 test-plugins,避免污染主程序的 plugins 目录
 function(devicehub_test_plugin target)
@@ -17,10 +18,27 @@ function(devicehub_test_plugin target)
     endforeach()
 endfunction()
 
-# Mock 插件源码与开发版共用 plugins/mock
-set(DEVICEHUB_MOCK_PLUGIN_DIR "${CMAKE_SOURCE_DIR}/plugins/mock")
+# 复用 devicehub_app 的测试:统一编译宏、库与 mock 插件依赖
+function(devicehub_app_test target)
+    target_compile_definitions(${target} PRIVATE
+        DEVICEHUB_TEST_PLUGIN_DIR="${DEVICEHUB_TEST_PLUGIN_DIR}"
+        DEVICEHUB_TEST_TEMP_DIR="${CMAKE_CURRENT_BINARY_DIR}/tmp"
+    )
+    target_link_libraries(${target} PRIVATE
+        devicehub_app
+        Qt6::Test
+    )
+    add_dependencies(${target} devicehub_mock_plugin)
+endfunction()
 
-# 正常插件
+# offscreen GUI 集成测试环境
+function(devicehub_offscreen_test target)
+    set_tests_properties(${target} PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+endfunction()
+
+# Mock 插件源码与开发版共用 plugins/mock
 add_library(devicehub_mock_plugin MODULE
     "${DEVICEHUB_MOCK_PLUGIN_DIR}/MockPlugin.h"
     "${DEVICEHUB_MOCK_PLUGIN_DIR}/MockPlugin.cpp"
@@ -77,88 +95,33 @@ target_link_libraries(devicehub_tests PRIVATE
 add_test(NAME devicehub_tests COMMAND devicehub_tests)
 
 # 插件管理器测试
-add_executable(devicehub_plugin_tests
-    tst_plugin_manager.cpp
-)
-target_compile_definitions(devicehub_plugin_tests PRIVATE
-    DEVICEHUB_TEST_PLUGIN_DIR="${DEVICEHUB_TEST_PLUGIN_DIR}"
-)
-target_link_libraries(devicehub_plugin_tests PRIVATE
-    devicehub_app
-    Qt6::Test
-)
-add_dependencies(devicehub_plugin_tests
-    devicehub_mock_plugin
-    devicehub_bad_version_plugin
-)
+add_executable(devicehub_plugin_tests tst_plugin_manager.cpp)
+devicehub_app_test(devicehub_plugin_tests)
+add_dependencies(devicehub_plugin_tests devicehub_bad_version_plugin)
 add_test(NAME devicehub_plugin_tests COMMAND devicehub_plugin_tests)
 
 # 设备配置与 DeviceManager 测试
-add_executable(devicehub_device_tests
-    tst_device_manager.cpp
-)
-target_compile_definitions(devicehub_device_tests PRIVATE
-    DEVICEHUB_TEST_PLUGIN_DIR="${DEVICEHUB_TEST_PLUGIN_DIR}"
-    DEVICEHUB_TEST_TEMP_DIR="${CMAKE_CURRENT_BINARY_DIR}/tmp"
-)
-target_link_libraries(devicehub_device_tests PRIVATE
-    devicehub_app
-    Qt6::Test
-)
-add_dependencies(devicehub_device_tests
-    devicehub_mock_plugin
-)
+add_executable(devicehub_device_tests tst_device_manager.cpp)
+devicehub_app_test(devicehub_device_tests)
 add_test(NAME devicehub_device_tests COMMAND devicehub_device_tests)
 
 # 设备页 GUI 集成测试(offscreen)
-add_executable(devicehub_devices_tests
-    tst_devices_page.cpp
-)
-target_compile_definitions(devicehub_devices_tests PRIVATE
-    DEVICEHUB_TEST_PLUGIN_DIR="${DEVICEHUB_TEST_PLUGIN_DIR}"
-    DEVICEHUB_TEST_TEMP_DIR="${CMAKE_CURRENT_BINARY_DIR}/tmp"
-)
-target_link_libraries(devicehub_devices_tests PRIVATE
-    devicehub_app
-    Qt6::Test
-)
-add_dependencies(devicehub_devices_tests
-    devicehub_mock_plugin
-)
+add_executable(devicehub_devices_tests tst_devices_page.cpp)
+devicehub_app_test(devicehub_devices_tests)
 add_test(NAME devicehub_devices_tests COMMAND devicehub_devices_tests)
-set_tests_properties(devicehub_devices_tests PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-)
+devicehub_offscreen_test(devicehub_devices_tests)
 
 # 仪表盘内置卡片测试
-add_executable(devicehub_cards_tests
-    tst_cards.cpp
-)
+add_executable(devicehub_cards_tests tst_cards.cpp)
 target_link_libraries(devicehub_cards_tests PRIVATE
     devicehub_app
     Qt6::Test
 )
 add_test(NAME devicehub_cards_tests COMMAND devicehub_cards_tests)
-set_tests_properties(devicehub_cards_tests PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-)
+devicehub_offscreen_test(devicehub_cards_tests)
 
 # 仪表盘页集成测试(offscreen)
-add_executable(devicehub_dashboard_tests
-    tst_dashboard_page.cpp
-)
-target_compile_definitions(devicehub_dashboard_tests PRIVATE
-    DEVICEHUB_TEST_PLUGIN_DIR="${DEVICEHUB_TEST_PLUGIN_DIR}"
-    DEVICEHUB_TEST_TEMP_DIR="${CMAKE_CURRENT_BINARY_DIR}/tmp"
-)
-target_link_libraries(devicehub_dashboard_tests PRIVATE
-    devicehub_app
-    Qt6::Test
-)
-add_dependencies(devicehub_dashboard_tests
-    devicehub_mock_plugin
-)
+add_executable(devicehub_dashboard_tests tst_dashboard_page.cpp)
+devicehub_app_test(devicehub_dashboard_tests)
 add_test(NAME devicehub_dashboard_tests COMMAND devicehub_dashboard_tests)
-set_tests_properties(devicehub_dashboard_tests PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-)
+devicehub_offscreen_test(devicehub_dashboard_tests)

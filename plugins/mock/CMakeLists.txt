@@ -21,15 +21,4 @@ target_link_libraries(devicehub_plugin_mock
         Qt6::Widgets
 )
 
-set_target_properties(devicehub_plugin_mock PROPERTIES
-    PREFIX ""
-    LIBRARY_OUTPUT_DIRECTORY "${DEVICEHUB_PLUGIN_DIR}"
-    RUNTIME_OUTPUT_DIRECTORY "${DEVICEHUB_PLUGIN_DIR}"
-)
-
-foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(devicehub_plugin_mock PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY_${config} "${DEVICEHUB_PLUGIN_DIR}"
-        RUNTIME_OUTPUT_DIRECTORY_${config} "${DEVICEHUB_PLUGIN_DIR}"
-    )
-endforeach()
+devicehub_plugin_output(devicehub_plugin_mock)
