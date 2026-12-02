@@ -33,7 +33,7 @@ DeviceHub/
 Windows 下安装 Qt 6.5+ 的 MinGW 或 MSVC 套件即可。把 `QTDIR` 环境变量指向 Qt 套件目录,例如:
 
 ```
-set QTDIR=D:\QT\QT_x\6.5.3\mingw_64
+set QTDIR=C:\Qt\<Qt版本>\mingw_64
 ```
 
 Linux 下用系统包:
@@ -61,7 +61,7 @@ sudo apt install libssh2-1-dev
 Windows(MinGW):
 
 ```
-cmake --preset windows-debug -DCMAKE_PREFIX_PATH=D:/QT/QT_x/6.5.3/mingw_64
+cmake --preset windows-debug -DCMAKE_PREFIX_PATH=%QTDIR%
 cmake --build --preset windows-debug
 ```
 
@@ -83,3 +83,24 @@ Mock 插件默认参与构建,发布时可关闭:
 ```
 cmake --preset windows-release -DDEVICEHUB_BUILD_MOCK_PLUGIN=OFF
 ```
+
+## 换一台电脑构建
+
+CMake 文件不含机器专属的绝对路径,换机器无需改任何配置,重新 configure 即可。
+
+1. 安装依赖:CMake 3.21+、C++17 编译器、Qt 6 套件。
+2. 设置 `QTDIR` 指向 Qt 安装目录(Windows 推荐用 Qt 自带的 MinGW 套件):
+
+   ```
+   set QTDIR=C:\Qt\<Qt版本>\mingw_64
+   ```
+
+   Linux 用系统 Qt 时无需设置,Preset 已按平台选择生成器。
+3. 重新配置并构建(不要拷贝旧的 `build/` 目录,其中的 `CMakeCache.txt` 缓存了原机器的编译器与绝对路径):
+
+   ```
+   cmake --preset windows-debug
+   cmake --build --preset windows-debug
+   ```
+
+不设置 `QTDIR` 也可以:根 `CMakeLists.txt` 会自动扫描 `C:/Qt/*/*` 下的常见 Qt 安装位置作为兜底(Linux 上请显式设置 `QTDIR` 或 `CMAKE_PREFIX_PATH`)。

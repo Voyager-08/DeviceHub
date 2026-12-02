@@ -31,10 +31,14 @@ function(devicehub_app_test target)
     add_dependencies(${target} devicehub_mock_plugin)
 endfunction()
 
-# offscreen GUI 集成测试环境
+# offscreen GUI 集成测试环境。
+# windeployqt 不部署 offscreen 平台插件,需从 Qt 安装目录的 plugins 加载。
 function(devicehub_offscreen_test target)
+    get_target_property(_qt_core Qt6::Core IMPORTED_LOCATION)
+    get_filename_component(_qt_bin "${_qt_core}" DIRECTORY)
+    get_filename_component(_qt_root "${_qt_bin}" DIRECTORY)
     set_tests_properties(${target} PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${_qt_root}/plugins"
     )
 endfunction()
 
