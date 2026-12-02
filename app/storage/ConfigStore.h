@@ -9,7 +9,8 @@
 
 namespace devicehub {
 
-// 一台设备的持久化配置
+/* 这是 DeviceHub 中负责应用配置持久化的存储层头文件。
+ * 它的作用是把设备的连接配置、仪表盘布局等数据统一保存/加载成 JSON 文件。*/
 struct DeviceConfig {
     QString id;                 // 唯一标识(UUID)
     QString name;               // 显示名称
@@ -17,6 +18,7 @@ struct DeviceConfig {
     QString group = QStringLiteral("默认");
     QVariantMap params;         // 连接参数
 
+    // 比较两个设备配置是否相等
     bool operator==(const DeviceConfig &other) const
     {
         return id == other.id && name == other.name
@@ -24,6 +26,7 @@ struct DeviceConfig {
             && params == other.params;
     }
 
+    // 比较两个设备配置是否不相等
     bool operator!=(const DeviceConfig &other) const
     {
         return !(*this == other);
@@ -80,16 +83,19 @@ public:
     bool save(const QList<DeviceConfig> &devices,
               QString *errorMessage = nullptr) const;
 
+    // 加载仪表盘布局
     QList<DashboardItemLayout> loadDashboardLayout(
         QString *errorMessage = nullptr) const;
     bool saveDashboardLayout(const QList<DashboardItemLayout> &layout,
                              QString *errorMessage = nullptr) const;
 
+    // 加载插件启用状态
     QHash<QString, bool> loadPluginEnabledStates(
         QString *errorMessage = nullptr) const;
     bool savePluginEnabledStates(const QHash<QString, bool> &states,
                                  QString *errorMessage = nullptr) const;
 
+    // 加载应用设置
     AppSettings loadAppSettings(QString *errorMessage = nullptr) const;
     bool saveAppSettings(const AppSettings &settings,
                          QString *errorMessage = nullptr) const;
@@ -98,6 +104,7 @@ private:
     // 读取根对象;文件不存在时 fileExists 为 false 且不报错
     QJsonObject readRoot(QString *errorMessage,
                          bool *fileExists = nullptr) const;
+    // 写入根对象
     bool writeRoot(const QJsonObject &root, QString *errorMessage) const;
 
     QString m_filePath;

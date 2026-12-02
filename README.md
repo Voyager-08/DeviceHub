@@ -77,20 +77,6 @@ cmake --build --preset linux-debug
 - 主程序:`build/<preset>/bin/devicehub.exe`(Linux 为 `devicehub`)
 - 插件:`build/<preset>/plugins/`
 
-## 开发进度
-
-已按任务书 v2 完成基础框架与补丁:
-
-- [x] CMake 工程骨架:core、app、plugins/mock、plugins/ssh
-- [x] core 接口:Types、Dashboard、ITransport、IDevice、ICapability、IPlugin、六种能力
-- [x] Mock 插件:假传输、假终端、四个仪表盘项(每秒更新)、设备界面、自定义卡片、设置页
-- [x] PluginManager:扫描、加载、API 版本检查、加载状态与失败原因、插件启用状态
-- [x] ConfigStore:设备列表、仪表盘布局、插件启用状态、应用设置(主题/语言)
-- [x] DeviceManager:设备增删改查、按配置通过插件创建设备
-- [x] v2 第 5 步:主窗口外壳(导航栏 + 四个空白页面切换)
-- [x] v2 第 6 步:设备页(分组列表、新建设备表单、加载 Mock 插件界面、右键菜单)
-- [x] v2 第 7 步:仪表盘页(五种内置卡片、自定义卡片、200ms 合并刷新、断线变灰、编辑与布局保存)
-- [ ] v2 第 8 步:插件页与设置页(含主题切换与关于)
 
 Mock 插件默认参与构建,发布时可关闭:
 
