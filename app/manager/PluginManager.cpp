@@ -20,11 +20,17 @@ PluginManager::~PluginManager()
     unloadAll();
 }
 
+    // 设置插件目录路径
+    /// @param directory 插件目录路径
+    /// @note 插件目录必须存在且可读
+    /// @note 插件目录下的所有文件都将被加载
 void PluginManager::setPluginDirectory(const QString &directory)
 {
     m_pluginDirectory = directory;
 }
 
+    /// @return 插件目录路径
+    /// @note 插件目录必须存在且可读
 QString PluginManager::pluginDirectory() const
 {
     return m_pluginDirectory;

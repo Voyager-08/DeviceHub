@@ -9,11 +9,13 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QIcon>
 #include <QTextStream>
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    app.setWindowIcon(QIcon(QStringLiteral(":/DeviceHub.png")));
 
     QFile qssFile(QStringLiteral(":/app.qss"));
     if (qssFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -42,10 +44,8 @@ int main(int argc, char *argv[])
     if (!deviceManager.load(&configError))
         qWarning().noquote() << "Failed to load device config:" << configError;
 
-    const QHash<QString, bool> enabledStates =
-        deviceManager.configStore().loadPluginEnabledStates();
-    if (!enabledStates.isEmpty())
-        pluginManager.setPluginEnabledStates(enabledStates);
+    pluginManager.setPluginEnabledStates(
+        deviceManager.configStore().loadPluginEnabledStates());
 
     pluginManager.loadAll();
 

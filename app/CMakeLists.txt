@@ -32,6 +32,8 @@ target_link_libraries(devicehub
 )
 
 if(WIN32)
+    target_sources(devicehub PRIVATE resources/DeviceHub.rc)
+    target_include_directories(devicehub PRIVATE resources)
     set_target_properties(devicehub PROPERTIES WIN32_EXECUTABLE TRUE)
 
     # 由 Qt6::Core 导入位置推导 Qt 的 bin 目录
