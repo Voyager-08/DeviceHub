@@ -10,7 +10,7 @@
 namespace devicehub {
 
 /* 这是 DeviceHub 中负责应用配置持久化的存储层头文件。
- * 它的作用是把设备的连接配置、仪表盘布局等数据统一保存/加载成 JSON 文件。*/
+   它的作用是把设备的连接配置、仪表盘布局等数据统一保存/加载成 JSON 文件。*/
 struct DeviceConfig {
     QString id;                 // 唯一标识(UUID)
     QString name;               // 显示名称
