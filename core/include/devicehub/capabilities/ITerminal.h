@@ -1,6 +1,7 @@
 #pragma once
 
 #include "devicehub/ICapability.h"
+#include "devicehub/Export.h"
 
 #include <QByteArray>
 #include <QString>
@@ -8,17 +9,13 @@
 namespace devicehub {
 
 // 交互式终端能力:输出含 ANSI 转义序列,原样转发给终端控件
-class ITerminal : public ICapability
+class DEVICEHUB_CORE_EXPORT ITerminal : public ICapability
 {
     Q_OBJECT
 
 public:
-    explicit ITerminal(QObject *parent = nullptr)
-        : ICapability(parent)
-    {
-    }
-
-    ~ITerminal() override = default;
+    explicit ITerminal(QObject *parent = nullptr);
+    ~ITerminal() override;
 
     QString capabilityId() const override { return QStringLiteral("terminal"); }
 

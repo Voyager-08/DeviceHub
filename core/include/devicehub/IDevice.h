@@ -1,6 +1,7 @@
 #pragma once
 
 #include "devicehub/Dashboard.h"
+#include "devicehub/Export.h"
 #include "devicehub/Types.h"
 
 #include <QList>
@@ -14,17 +15,13 @@ namespace devicehub {
 class ICapability;
 
 // 设备:持有一个传输层,并对外暴露若干能力
-class IDevice : public QObject
+class DEVICEHUB_CORE_EXPORT IDevice : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit IDevice(QObject *parent = nullptr)
-        : QObject(parent)
-    {
-    }
-
-    ~IDevice() override = default;
+    explicit IDevice(QObject *parent = nullptr);
+    ~IDevice() override;
 
     virtual QString deviceId() const = 0;
     virtual QString displayName() const = 0;

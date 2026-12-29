@@ -1,6 +1,7 @@
 #pragma once
 
 #include "devicehub/ICapability.h"
+#include "devicehub/Export.h"
 
 #include <QString>
 #include <QtGlobal>
@@ -8,17 +9,13 @@
 namespace devicehub {
 
 // 文件传输能力
-class IFileTransfer : public ICapability
+class DEVICEHUB_CORE_EXPORT IFileTransfer : public ICapability
 {
     Q_OBJECT
 
 public:
-    explicit IFileTransfer(QObject *parent = nullptr)
-        : ICapability(parent)
-    {
-    }
-
-    ~IFileTransfer() override = default;
+    explicit IFileTransfer(QObject *parent = nullptr);
+    ~IFileTransfer() override;
 
     QString capabilityId() const override { return QStringLiteral("filetransfer"); }
 

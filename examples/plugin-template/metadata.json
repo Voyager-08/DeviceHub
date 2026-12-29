@@ -1,0 +1,5 @@
+{
+    "name": "DeviceHub Plugin Template",
+    "version": "1.0.0",
+    "description": "A minimal plugin built against the installed DeviceHub SDK"
+}

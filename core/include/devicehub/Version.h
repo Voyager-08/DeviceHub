@@ -1,5 +1,7 @@
 #pragma once
 
+#include "devicehub/Export.h"
+
 #include <QString>
 
 namespace devicehub {
@@ -8,6 +10,6 @@ namespace devicehub {
 inline constexpr int kApiVersion = 1;
 
 // 核心库版本字符串
-QString coreVersion();
+DEVICEHUB_CORE_EXPORT QString coreVersion();
 
 } // namespace devicehub

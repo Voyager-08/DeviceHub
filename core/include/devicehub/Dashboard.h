@@ -1,5 +1,7 @@
 #pragma once
 
+#include "devicehub/Export.h"
+
 #include <QMetaType>
 #include <QSize>
 #include <QString>
@@ -17,7 +19,7 @@ enum class DashboardKind {
 };
 
 // 仪表盘项由插件声明,仪表盘页只负责摆放与渲染
-struct DashboardItemSpec {
+struct DEVICEHUB_CORE_EXPORT DashboardItemSpec {
     QString id;                   // 同一设备内唯一且稳定,如 cpu_usage
     QString title;                // CPU 使用率
     QString description;          // 「添加卡片」列表里的说明

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "devicehub/Export.h"
+
 #include <QString>
 #include <QStringList>
 #include <QVariant>
@@ -28,13 +30,13 @@ enum class ErrorCode {
 };
 
 // 统一错误信息
-struct ErrorInfo {
+struct DEVICEHUB_CORE_EXPORT ErrorInfo {
     ErrorCode code = ErrorCode::None;
     QString message;
 };
 
 // 描述一个连接参数,用于自动生成表单
-struct ParamSpec {
+struct DEVICEHUB_CORE_EXPORT ParamSpec {
     QString key;
     QString label;
     QString type;               // string | int | bool | enum | password | file
@@ -44,10 +46,10 @@ struct ParamSpec {
 };
 
 // 连接状态的调试字符串
-QString connectionStateToString(ConnectionState state);
+DEVICEHUB_CORE_EXPORT QString connectionStateToString(ConnectionState state);
 
 // 注册跨线程信号槽需要的元类型,应用启动时调用一次
-void registerMetaTypes();
+DEVICEHUB_CORE_EXPORT void registerMetaTypes();
 
 } // namespace devicehub
 

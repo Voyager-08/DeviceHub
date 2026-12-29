@@ -1,23 +1,20 @@
 #pragma once
 
 #include "devicehub/ICapability.h"
+#include "devicehub/Export.h"
 
 #include <QVariant>
 
 namespace devicehub {
 
 // 寄存器读写能力(Modbus、PLC、板卡等)
-class IRegister : public ICapability
+class DEVICEHUB_CORE_EXPORT IRegister : public ICapability
 {
     Q_OBJECT
 
 public:
-    explicit IRegister(QObject *parent = nullptr)
-        : ICapability(parent)
-    {
-    }
-
-    ~IRegister() override = default;
+    explicit IRegister(QObject *parent = nullptr);
+    ~IRegister() override;
 
     QString capabilityId() const override { return QStringLiteral("register"); }
 

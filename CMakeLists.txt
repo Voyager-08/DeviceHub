@@ -5,6 +5,8 @@ project(DeviceHub
     DESCRIPTION "万物皆可像 Linux 设备一样被连接监控"
     LANGUAGES CXX)
 
+include(GNUInstallDirs)
+
 # 统一 C++ 标准
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
