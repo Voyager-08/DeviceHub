@@ -28,7 +28,7 @@ add_executable(devicehub
 )
 
 target_link_libraries(devicehub
-    PRIVATE devicehub_app
+    PRIVATE devicehub_app spdlog::spdlog
 )
 
 if(WIN32)
@@ -42,8 +42,12 @@ if(WIN32)
 
     # POST_BUILD 用 windeployqt 把 Qt 运行时部署到 exe 旁边
     if(EXISTS "${QT_BIN_DIR}/windeployqt.exe")
+        if(CMAKE_GENERATOR_INSTANCE)
+            set(_vc_env "VCINSTALLDIR=${CMAKE_GENERATOR_INSTANCE}/VC/")
+        endif()
         add_custom_command(TARGET devicehub POST_BUILD
             COMMAND "${CMAKE_COMMAND}" -E env
+                ${_vc_env}
                 "PATH=${QT_BIN_DIR};$ENV{PATH}"
                 "${QT_BIN_DIR}/windeployqt.exe"
                     --no-translations

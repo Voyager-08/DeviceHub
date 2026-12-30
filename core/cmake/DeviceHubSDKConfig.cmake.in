@@ -1,5 +1,11 @@
 @PACKAGE_INIT@
 
+if(WIN32 AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    set(DeviceHubSDK_FOUND FALSE)
+    set(DeviceHubSDK_NOT_FOUND_MESSAGE "DeviceHubSDK on Windows requires MSVC.")
+    return()
+endif()
+
 include(CMakeFindDependencyMacro)
 find_dependency(Qt6 6.2 COMPONENTS Core Widgets)
 

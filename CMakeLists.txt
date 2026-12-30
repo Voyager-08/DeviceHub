@@ -1,9 +1,21 @@
 cmake_minimum_required(VERSION 3.21)
 
+# 在 project() 初始化编译器前加载清单工具链。
+if(NOT CMAKE_TOOLCHAIN_FILE AND NOT DEFINED ENV{CMAKE_TOOLCHAIN_FILE})
+    find_file(CMAKE_TOOLCHAIN_FILE vcpkg.cmake
+        HINTS "$ENV{VCPKG_ROOT}" "$ENV{VCINSTALLDIR}/vcpkg"
+        PATH_SUFFIXES scripts/buildsystems
+        REQUIRED)
+endif()
+
 project(DeviceHub
     VERSION 0.1.0
     DESCRIPTION "万物皆可像 Linux 设备一样被连接监控"
     LANGUAGES CXX)
+
+if(WIN32 AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    message(FATAL_ERROR "DeviceHub on Windows requires MSVC.")
+endif()
 
 include(GNUInstallDirs)
 
@@ -27,43 +39,15 @@ foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
 endforeach()
 
 # 定位 Qt6:优先环境变量 QTDIR,其次扫描常见安装目录
-if(NOT Qt6_DIR AND NOT DEFINED CMAKE_PREFIX_PATH)
-    set(_qt_roots "$ENV{QTDIR}")
-    file(GLOB _qt_glob LIST_DIRECTORIES true "C:/Qt/*/*")
-    list(APPEND _qt_roots ${_qt_glob})
-    foreach(_qt IN LISTS _qt_roots)
-        if(EXISTS "${_qt}/lib/cmake/Qt6/Qt6Config.cmake")
-            set(CMAKE_PREFIX_PATH "${_qt}")
-            break()
-        endif()
-    endforeach()
+file(TO_CMAKE_PATH "$ENV{QTDIR}" _qt_dir)
+if(WIN32)
+    file(GLOB _qt_roots LIST_DIRECTORIES true "C:/Qt/*/msvc*_64")
 endif()
 
-find_package(Qt6 6.2 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core Widgets HINTS "${_qt_dir}" ${_qt_roots})
+find_package(spdlog CONFIG REQUIRED)
 
 # ---- 部署辅助函数 ----
-
-# 复制 MinGW 运行时 DLL 到目标输出目录。
-# msys64 下的 windeployqt 不会自动带上 libstdc++/libgcc/libwinpthread,
-# 缺失时双击 exe 会报 0xC0000139 (找不到入口点)。
-function(devicehub_deploy_mingw_runtime target)
-    if(WIN32 AND MINGW)
-        get_filename_component(_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
-        set(_runtime_dlls
-            "${_compiler_bin}/libstdc++-6.dll"
-            "${_compiler_bin}/libwinpthread-1.dll"
-        )
-        file(GLOB _libgcc_dll "${_compiler_bin}/libgcc_s_*-1.dll")
-        if(_libgcc_dll)
-            list(APPEND _runtime_dlls ${_libgcc_dll})
-        endif()
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                ${_runtime_dlls} "$<TARGET_FILE_DIR:${target}>"
-            COMMENT "Deploying MinGW runtime DLLs"
-            VERBATIM)
-    endif()
-endfunction()
 
 # 将插件模块部署到 <bin>/plugins,与 main.cpp 期望的运行时插件目录一致
 function(devicehub_deploy_plugin target)

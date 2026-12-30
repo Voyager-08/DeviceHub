@@ -129,3 +129,11 @@ add_executable(devicehub_dashboard_tests tst_dashboard_page.cpp)
 devicehub_app_test(devicehub_dashboard_tests)
 add_test(NAME devicehub_dashboard_tests COMMAND devicehub_dashboard_tests)
 devicehub_offscreen_test(devicehub_dashboard_tests)
+
+# Qt Test 不随主程序部署，运行测试时使用本次构建选中的 Qt。
+if(WIN32)
+    get_property(_tests DIRECTORY PROPERTY TESTS)
+    string(REPLACE ";" "\\;" _path "$ENV{PATH}")
+    set_property(TEST ${_tests} APPEND PROPERTY ENVIRONMENT
+        "PATH=$<TARGET_FILE_DIR:Qt6::Test>\\;${_path}")
+endif()

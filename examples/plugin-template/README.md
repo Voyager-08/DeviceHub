@@ -6,16 +6,17 @@
 
 ```powershell
 cmake -S core -B build-sdk -DCMAKE_PREFIX_PATH="$env:QTDIR" -DCMAKE_INSTALL_PREFIX="$PWD/sdk-install"
-cmake --build build-sdk
-cmake --install build-sdk
+cmake --build build-sdk --config Release
+cmake --install build-sdk --config Release
 ```
 
 再配置、构建和运行独立插件项目：
 
 ```powershell
 cmake -S examples/plugin-template -B build-plugin-template -DCMAKE_PREFIX_PATH="$PWD/sdk-install;$env:QTDIR"
-cmake --build build-plugin-template
-ctest --test-dir build-plugin-template --output-on-failure
+cmake --build build-plugin-template --config Release
+if ($env:OS -eq 'Windows_NT') { $env:PATH = "$env:QTDIR\bin;$env:PATH" }
+ctest --test-dir build-plugin-template -C Release --output-on-failure
 ```
 
 第三方项目的 CMake 用法：

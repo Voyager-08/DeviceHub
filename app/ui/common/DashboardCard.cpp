@@ -21,7 +21,6 @@ DashboardCard::DashboardCard(DashboardItemSpec spec, QWidget *parent)
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(12, 10, 12, 10);
     root->setSpacing(6);
-
     auto *titleRow = new QHBoxLayout();
     titleRow->setSpacing(4);
 
