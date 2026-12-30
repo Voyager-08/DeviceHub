@@ -27,18 +27,21 @@
       "architecture": { "value": "x64", "strategy": "external" },
       "cacheVariables": {
         "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "VCPKG_TARGET_TRIPLET": "x64-windows"
       }
     },
     {
       "name": "windows-debug",
       "inherits": "windows-base",
+      "binaryDir": "${sourceDir}/cmake-build-debug",
       "displayName": "Windows Debug (MSVC + Ninja)",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
       "name": "windows-release",
       "inherits": "windows-base",
+      "binaryDir": "${sourceDir}/cmake-build-release",
       "displayName": "Windows Release (MSVC + Ninja)",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },

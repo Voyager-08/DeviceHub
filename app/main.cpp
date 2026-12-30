@@ -47,7 +47,7 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(logQtMessage);
 
     QApplication app(argc, argv);
-    app.setWindowIcon(QIcon(QStringLiteral(":/DeviceHub.png")));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/DeviceHub.png")));
 
     QFile qssFile(QStringLiteral(":/app.qss"));
     if (qssFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -87,5 +87,5 @@ int main(int argc, char *argv[])
                                  &sessionManager);
     window.show();
 
-    return app.exec();
+    return QApplication::exec();
 }

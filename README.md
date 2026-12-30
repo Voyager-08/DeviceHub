@@ -56,7 +56,7 @@ Windows 在 CLion 中使用名为 `MSVC 2022 x64` 的 Visual Studio 工具链，
 ```
 cmake --preset windows-debug
 cmake --build --preset windows-debug
-ctest --test-dir build/windows-debug --output-on-failure
+ctest --test-dir cmake-build-debug --output-on-failure
 ```
 
 Linux:
@@ -66,10 +66,11 @@ cmake --preset linux-debug
 cmake --build --preset linux-debug
 ```
 
-产物:
+Windows 的 `windows-debug` 和 `windows-release` 预设分别使用 `cmake-build-debug/` 和 `cmake-build-release/`。Linux 使用 `build/<preset>/`。以下路径相对于各自的构建目录。
 
-- 主程序:`build/<preset>/bin/devicehub.exe`(Linux 为 `devicehub`)
-- 插件:`build/<preset>/plugins/`
+- 主程序位于 `bin/devicehub.exe`（Linux 为 `bin/devicehub`）
+- 插件位于 `plugins/`
+- CMake 配置时，vcpkg 自动将 spdlog 等依赖安装到 `vcpkg_installed/`
 - SDK:`cmake --install` 可安装共享库、头文件及 `DeviceHubSDK` CMake package。
 
 
@@ -86,7 +87,7 @@ CMake 文件不含机器专属的绝对路径,换机器无需改任何配置,重
 
 1. 按上文安装构建工具、vcpkg 和 Qt 6 套件。
 2. Windows 按上文设置 `QTDIR`。主项目也会自动查找 `C:/Qt/*/msvc*_64`。Linux 使用系统 Qt 时无需设置。
-3. 重新配置并构建(不要拷贝旧的 `build/` 目录,其中的 `CMakeCache.txt` 缓存了原机器的编译器与绝对路径):
+3. 重新配置并构建。不要拷贝旧构建目录，其中的 `CMakeCache.txt` 缓存了原机器的编译器与绝对路径。
 
    ```
    cmake --preset windows-debug
